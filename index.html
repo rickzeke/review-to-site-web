@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>评站 - 点评评论→自动建站/小程序</title>
+<style>
+/* ===== CSS Reset & Variables ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#FF6B35;--primary-dark:#E55A2B;--primary-light:#FFF3E0;
+  --accent-pink:#E91E63;--accent-green:#4CAF50;--accent-blue:#2196F3;
+  --bg:#F8F9FB;--surface:#FFFFFF;--surface-hover:#F0F3F8;
+  --text:#1A1A2E;--text-secondary:#64748B;--text-muted:#94A3B8;
+  --border:#E2E8F0;--shadow-sm:0 1px 3px rgba(0,0,0,0.06);
+  --shadow:0 4px 16px rgba(0,0,0,0.08);--shadow-lg:0 12px 40px rgba(0,0,0,0.12);
+  --radius-sm:8px;--radius:12px;--radius-lg:20px;--radius-xl:28px;
+  --transition:0.3s cubic-bezier(0.4,0,0.2,1);
+  --font:'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif;
+}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--text);
+  line-height:1.6;-webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+/* ===== Navigation ===== */
+.nav{
+  position:sticky;top:0;z-index:100;background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);padding:0 20px;
+}
+.nav-inner{
+  max-width:1200px;margin:0 auto;display:flex;align-items:center;
+  justify-content:space-between;height:64px;
+}
+.nav-brand{
+  display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;
+  color:var(--primary);text-decoration:none;
+}
+.nav-brand .logo{
+  width:36px;height:36px;background:linear-gradient(135deg,var(--primary),#FF9800);
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  color:white;font-size:20px;
+}
+.nav-links{display:flex;gap:4px;list-style:none}
+.nav-links a{
+  text-decoration:none;color:var(--text-secondary);padding:8px 16px;
+  border-radius:var(--radius-sm);font-size:14px;font-weight:500;
+  transition:var(--transition);
+}
+.nav-links a:hover,.nav-links a.active{color:var(--primary);background:var(--primary-light)}
+.nav-actions{display:flex;gap:8px}
+/* ===== Container ===== */
+.container{max-width:1200px;margin:0 auto;padding:32px 20px}
+/* ===== Hero ===== */
+.hero{
+  text-align:center;padding:60px 20px 40px;
+  background:linear-gradient(180deg,var(--primary-light) 0%,var(--bg) 100%);
+}
+.hero h1{font-size:42px;font-weight:800;color:var(--text);margin-bottom:12px}
+.hero h1 span{color:var(--primary)}
+.hero p{font-size:18px;color:var(--text-secondary);max-width:600px;margin:0 auto 24px}
+.hero-stats{display:flex;justify-content:center;gap:48px;margin-top:32px}
+.hero-stat{text-align:center}
+.hero-stat .num{font-size:32px;font-weight:800;color:var(--primary)}
+.hero-stat .label{font-size:13px;color:var(--text-muted);margin-top:4px}
+/* ===== Form Card ===== */
+.card{
+  background:var(--surface);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow);padding:32px;margin-bottom:24px;
+  border:1px solid var(--border);transition:var(--transition);
+}
+.card:hover{box-shadow:var(--shadow-lg)}
+.card-header{margin-bottom:24px}
+.card-header h2{font-size:22px;font-weight:700;color:var(--text)}
+.card-header p{font-size:14px;color:var(--text-secondary);margin-top:4px}
+/* ===== Form ===== */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:14px;font-weight:600;color:var(--text)}
+.form-group input,.form-group textarea,.form-group select{
+  padding:12px 16px;border:2px solid var(--border);border-radius:var(--radius-sm);
+  font-size:14px;font-family:var(--font);color:var(--text);
+  background:var(--surface);transition:var(--transition);outline:none;
+}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{
+  border-color:var(--primary);box-shadow:0 0 0 3px rgba(255,107,53,0.15);
+}
+.form-group textarea{resize:vertical;min-height:80px}
+.industry-selector{display:flex;gap:8px;flex-wrap:wrap}
+.industry-btn{
+  flex:1;min-width:100px;padding:14px 16px;border:2px solid var(--border);
+  border-radius:var(--radius);background:var(--surface);cursor:pointer;
+  text-align:center;font-size:14px;font-weight:600;color:var(--text-secondary);
+  transition:var(--transition);display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.industry-btn:hover{border-color:var(--primary);color:var(--primary)}
+.industry-btn.active{
+  border-color:var(--primary);background:var(--primary-light);color:var(--primary);
+}
+.industry-btn .icon{font-size:28px}
+/* ===== Buttons ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 28px;border-radius:var(--radius);font-size:15px;font-weight:600;
+  cursor:pointer;border:none;transition:var(--transition);font-family:var(--font);
+  text-decoration:none;white-space:nowrap;
+}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#FF9800);color:white}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,107,53,0.35)}
+.btn-secondary{background:var(--surface);color:var(--text);border:2px solid var(--border)}
+.btn-secondary:hover{background:var(--surface-hover);border-color:var(--text-muted)}
+.btn-sm{padding:8px 16px;font-size:13px}
+.btn-lg{padding:16px 36px;font-size:16px}
+.btn-icon{padding:10px;border-radius:50%;width:40px;height:40px}
+.btn-group{display:flex;gap:12px;flex-wrap:wrap}
+/* ===== Tags / Badges ===== */
+.tag{
+  display:inline-flex;align-items:center;gap:4px;padding:4px 12px;
+  border-radius:20px;font-size:12px;font-weight:600;
+}
+.tag-primary{background:var(--primary-light);color:var(--primary)}
+.tag-pink{background:#FCE4EC;color:var(--accent-pink)}
+.tag-green{background:#E8F5E9;color:var(--accent-green)}
+.tag-blue{background:#E3F2FD;color:var(--accent-blue)}
+/* ===== Stars ===== */
+.stars{display:inline-flex;gap:2px;color:#FFB800;font-size:18px}
+.stars.sm{font-size:14px}
+.stars.lg{font-size:24px}
+.star-empty{color:#E2E8F0}
+/* ===== Store Cards ===== */
+.store-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:24px}
+.store-card{
+  background:var(--surface);border-radius:var(--radius-lg);overflow:hidden;
+  box-shadow:var(--shadow);border:1px solid var(--border);
+  cursor:pointer;transition:var(--transition);
+}
+.store-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.store-card-banner{height:160px;position:relative;overflow:hidden}
+.store-card-banner .bg{
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  font-size:64px;
+}
+.bg-canyin{background:linear-gradient(135deg,#FF6B35,#FF9800)}
+.bg-meiye{background:linear-gradient(135deg,#E91E63,#FF4081)}
+.bg-lingshou{background:linear-gradient(135deg,#4CAF50,#8BC34A)}
+.bg-fuwu{background:linear-gradient(135deg,#2196F3,#03A9F4)}
+.store-card-banner .industry-badge{
+  position:absolute;top:12px;right:12px;padding:6px 14px;
+  border-radius:20px;font-size:12px;font-weight:700;color:white;
+  backdrop-filter:blur(10px);background:rgba(0,0,0,0.3);
+}
+.store-card-body{padding:20px}
+.store-card-body h3{font-size:18px;font-weight:700;margin-bottom:4px}
+.store-card-body .addr{font-size:13px;color:var(--text-muted);margin-bottom:12px}
+.store-card-meta{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.store-card-meta .rating{font-size:24px;font-weight:800;color:var(--primary)}
+.store-card-body .features{display:flex;gap:6px;flex-wrap:wrap}
+.store-card-footer{
+  display:flex;border-top:1px solid var(--border);padding:12px 20px;
+  gap:16px;font-size:13px;color:var(--text-muted);
+}
+.store-card-footer span{display:flex;align-items:center;gap:4px}
+/* ===== Store Detail ===== */
+.store-detail{display:none}
+.store-detail.active{display:block}
+.store-header{
+  position:relative;padding:40px 20px;color:white;border-radius:var(--radius-lg);
+  margin-bottom:24px;overflow:hidden;
+}
+.store-header::before{
+  content:'';position:absolute;inset:0;
+  background:inherit;opacity:0.9;
+}
+.store-header>*{position:relative;z-index:1}
+.store-header .back-btn{
+  display:inline-flex;align-items:center;gap:6px;color:white;
+  text-decoration:none;font-size:14px;font-weight:500;margin-bottom:20px;
+  opacity:0.9;cursor:pointer;
+}
+.store-header .back-btn:hover{opacity:1}
+.store-header h2{font-size:32px;font-weight:800;margin-bottom:8px}
+.store-header .meta{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.store-header .meta .rating-big{font-size:36px;font-weight:800}
+.store-header .actions{position:absolute;top:20px;right:20px;display:flex;gap:8px}
+/* ===== Reviews ===== */
+.review-list{display:flex;flex-direction:column;gap:16px}
+.review-item{
+  background:var(--surface);border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow-sm);border:1px solid var(--border);
+  transition:var(--transition);
+}
+.review-item:hover{box-shadow:var(--shadow)}
+.review-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.review-avatar{
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:20px;font-weight:700;color:white;
+  flex-shrink:0;
+}
+.review-user{flex:1}
+.review-user .name{font-size:14px;font-weight:600}
+.review-user .date{font-size:12px;color:var(--text-muted)}
+.review-text{font-size:14px;line-height:1.8;color:var(--text);margin-bottom:8px}
+.review-photos{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.review-photo{
+  width:80px;height:80px;border-radius:var(--radius-sm);
+  background:var(--surface-hover);display:flex;align-items:center;
+  justify-content:center;font-size:32px;overflow:hidden;
+}
+/* ===== Services ===== */
+.service-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.service-item{
+  background:var(--surface);border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow-sm);border:1px solid var(--border);
+  transition:var(--transition);
+}
+.service-item:hover{box-shadow:var(--shadow)}
+.service-item .s-icon{font-size:32px;margin-bottom:12px}
+.service-item .s-name{font-size:16px;font-weight:700;margin-bottom:4px}
+.service-item .s-price{font-size:20px;font-weight:800;color:var(--primary);margin-bottom:4px}
+.service-item .s-desc{font-size:13px;color:var(--text-muted)}
+/* ===== Map Placeholder ===== */
+.map-placeholder{
+  background:linear-gradient(135deg,#E8F0FE,#D2E3FC);border-radius:var(--radius);
+  padding:40px;text-align:center;color:var(--text-secondary);
+  border:2px dashed #C4D7F2;
+}
+.map-placeholder .pin{font-size:48px;margin-bottom:12px}
+/* ===== Share Modal ===== */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);
+  z-index:200;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+.modal-overlay.active{display:flex}
+.modal{
+  background:var(--surface);border-radius:var(--radius-lg);padding:32px;
+  max-width:420px;width:90%;box-shadow:var(--shadow-lg);text-align:center;
+}
+.modal h3{font-size:20px;font-weight:700;margin-bottom:8px}
+.modal canvas{border-radius:var(--radius);margin:16px 0;width:100%;max-width:320px}
+.modal .share-actions{display:flex;gap:12px;margin-top:16px}
+/* ===== Dashboard ===== */
+.dashboard-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{
+  background:var(--surface);border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow-sm);border:1px solid var(--border);
+}
+.stat-card .stat-value{font-size:28px;font-weight:800;color:var(--primary)}
+.stat-card .stat-label{font-size:13px;color:var(--text-muted);margin-top:4px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--border);font-size:14px}
+th{font-weight:600;color:var(--text-muted);font-size:13px;background:var(--surface-hover)}
+tr:hover td{background:var(--surface-hover)}
+/* ===== Guide ===== */
+.guide-step{
+  display:flex;gap:20px;padding:20px 0;border-bottom:1px solid var(--border);
+}
+.guide-step:last-child{border-bottom:none}
+.guide-num{
+  width:48px;height:48px;border-radius:50%;background:var(--primary);
+  color:white;display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:800;flex-shrink:0;
+}
+.guide-content h4{font-size:16px;font-weight:700;margin-bottom:4px}
+.guide-content p{font-size:14px;color:var(--text-secondary)}
+/* ===== Toast ===== */
+.toast{
+  position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:300;
+  background:var(--text);color:white;padding:12px 24px;
+  border-radius:var(--radius);font-size:14px;font-weight:500;
+  box-shadow:var(--shadow-lg);opacity:0;transition:opacity 0.3s;
+  pointer-events:none;
+}
+.toast.show{opacity:1}
+.toast.success{background:#4CAF50}
+.toast.error{background:#F44336}
+/* ===== 404 ===== */
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-muted)}
+.empty-state .icon{font-size:64px;margin-bottom:16px}
+.empty-state h3{font-size:20px;color:var(--text);margin-bottom:8px}
+/* ===== Page Visibility ===== */
+.page{display:none}
+.page.active{display:block}
+/* ===== Animation ===== */
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn 0.4s ease}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.pulse{animation:pulse 2s infinite}
+/* ===== Responsive ===== */
+@media(max-width:768px){
+  .hero h1{font-size:28px}
+  .form-grid{grid-template-columns:1fr}
+  .store-grid{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .nav-inner{height:56px}
+  .hero-stats{gap:24px}
+  .hero-stat .num{font-size:24px}
+  .store-header h2{font-size:24px}
+  .store-header .meta .rating-big{font-size:28px}
+  .dashboard-stats{grid-template-columns:1fr 1fr}
+  .industry-selector{flex-direction:column}
+}
+@media(max-width:480px){
+  .container{padding:16px 12px}
+  .card{padding:20px}
+  .btn-group{flex-direction:column}
+  .btn-lg{width:100%}
+}
+/* ===== Print / Screenshot optimization ===== */
+@media print{
+  .nav,.btn,.actions{display:none!important}
+}
+/* ===== Tabs ===== */
+.tabs{display:flex;gap:4px;margin-bottom:24px;border-bottom:2px solid var(--border)}
+.tab-btn{
+  padding:10px 20px;border:none;background:none;cursor:pointer;
+  font-size:14px;font-weight:600;color:var(--text-muted);
+  border-bottom:2px solid transparent;margin-bottom:-2px;
+  transition:var(--transition);font-family:var(--font);
+}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+/* ===== Preview Block ===== */
+.preview-block{
+  background:var(--surface);border-radius:var(--radius);padding:24px;
+  border:2px dashed var(--border);margin-bottom:16px;
+}
+.preview-block h4{font-size:16px;font-weight:600;margin-bottom:16px;color:var(--text-muted)}
+.preview-score{font-size:48px;font-weight:800;color:var(--primary)}
+.preview-reviews{margin-top:16px}
+/* ===== QR Code Canvas Styles ===== */
+.qr-placeholder{
+  display:flex;align-items:center;justify-content:center;
+  width:100px;height:100px;border:3px dashed var(--border);
+  border-radius:var(--radius-sm);color:var(--text-muted);
+  font-size:12px;text-align:center;margin:0 auto;
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" onclick="navigate('home')">
+      <div class="logo">⭐</div>评站
+    </a>
+    <ul class="nav-links">
+      <li><a href="#" class="active" data-page="home" onclick="navigate('home')">🏠 首页</a></li>
+      <li><a href="#" data-page="stores" onclick="navigate('stores')">🏪 我的店铺</a></li>
+      <li><a href="#" data-page="guide" onclick="navigate('guide')">📖 使用指南</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn btn-secondary btn-sm" onclick="exportData()">📥 导出</button>
+      <button class="btn btn-secondary btn-sm" onclick="importDataPrompt()">📤 导入</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== HOME PAGE ===== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h1>从<span>点评评论</span>到<span>精美店铺页</span></h1>
+    <p>只需输入您的点评链接，AI自动提取好评内容，一键生成专属店铺展示页，分享到微信即开即用</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num" id="stat-stores">0</div><div class="label">已创建店铺</div></div>
+      <div class="hero-stat"><div class="num">10,000+</div><div class="label">好评已聚合</div></div>
+      <div class="hero-stat"><div class="num">4</div><div class="label">行业模板</div></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Create Store Form -->
+    <div class="card fade-in" id="create-form-card">
+      <div class="card-header">
+        <h2>🚀 创建您的店铺页</h2>
+        <p>填写商家信息，粘贴大众点评/美团店铺链接，AI自动提取好评内容</p>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="storeName">店铺名称 *</label>
+          <input type="text" id="storeName" placeholder="例如：老北京涮羊肉(王府井店)">
+        </div>
+        <div class="form-group">
+          <label for="storePhone">联系电话 *</label>
+          <input type="text" id="storePhone" placeholder="例如：010-88886666">
+        </div>
+        <div class="form-group full">
+          <label for="storeAddress">店铺地址 *</label>
+          <input type="text" id="storeAddress" placeholder="例如：北京市东城区王府井大街138号">
+        </div>
+        <div class="form-group full">
+          <label>选择行业 *</label>
+          <div class="industry-selector" id="industrySelector">
+            <button class="industry-btn active" data-industry="餐饮" onclick="selectIndustry('餐饮',this)">
+              <span class="icon">🍽️</span>餐饮美食
+            </button>
+            <button class="industry-btn" data-industry="美业" onclick="selectIndustry('美业',this)">
+              <span class="icon">💆</span>美容美发
+            </button>
+            <button class="industry-btn" data-industry="零售" onclick="selectIndustry('零售',this)">
+              <span class="icon">🛒</span>零售超市
+            </button>
+            <button class="industry-btn" data-industry="服务" onclick="selectIndustry('服务',this)">
+              <span class="icon">🔧</span>生活服务
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="storeHours">营业时间</label>
+          <input type="text" id="storeHours" placeholder="例如：周一至周日 10:00-22:00">
+        </div>
+        <div class="form-group">
+          <label for="reviewLink">点评/美团链接</label>
+          <input type="text" id="reviewLink" placeholder="粘贴大众点评或美团店铺链接">
+        </div>
+        <div class="form-group full">
+          <label for="storeFeatures">特色标签（逗号分隔）</label>
+          <input type="text" id="storeFeatures" placeholder="例如：环境优雅,食材新鲜,服务热情,停车方便">
+        </div>
+        <div class="form-group full">
+          <label for="storeDesc">店铺简介</label>
+          <textarea id="storeDesc" placeholder="简单描述您的店铺特色和服务..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label for="storeServices">服务项目（每行一个：名称|价格|描述）</label>
+          <textarea id="storeServices" placeholder="招牌涮羊肉|¥168|内蒙古精选羊肉，铜锅炭火慢涮
+手工饺子|¥38|每日现包，皮薄馅大
+秘制蘸料|¥12|独家秘方，老北京味道"></textarea>
+        </div>
+        <div class="form-group full">
+          <button class="btn btn-primary btn-lg" onclick="createStore()" style="width:100%">
+            ✨ 立即生成店铺页
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Review Preview (shown after link input) -->
+    <div class="card fade-in" id="review-preview" style="display:none">
+      <div class="card-header">
+        <h2>🤖 AI好评提取预览</h2>
+        <p>以下是从您的点评链接中智能提取的好评内容</p>
+      </div>
+      <div id="review-preview-content"></div>
+    </div>
+
+    <!-- Demo Stores -->
+    <div class="card fade-in">
+      <div class="card-header">
+        <h2>🌟 行业示例店铺</h2>
+        <p>点击查看四个行业的完整店铺模板示例</p>
+      </div>
+      <div class="store-grid" id="demo-stores-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STORES PAGE ===== -->
+<div class="page" id="page-stores">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+      <h2 style="font-size:24px;font-weight:800">🏪 我的店铺管理</h2>
+      <button class="btn btn-primary" onclick="navigate('home');setTimeout(()=>document.getElementById('storeName').focus(),300)">
+        ➕ 新建店铺
+      </button>
+    </div>
+    <div class="dashboard-stats" id="dashboard-stats"></div>
+    <div class="card">
+      <div class="card-header">
+        <h2>店铺列表</h2>
+        <div class="tabs" style="margin-top:12px">
+          <button class="tab-btn active" onclick="filterStores('all',this)">全部</button>
+          <button class="tab-btn" onclick="filterStores('餐饮',this)">🍽️ 餐饮</button>
+          <button class="tab-btn" onclick="filterStores('美业',this)">💆 美业</button>
+          <button class="tab-btn" onclick="filterStores('零售',this)">🛒 零售</button>
+          <button class="tab-btn" onclick="filterStores('服务',this)">🔧 服务</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>店铺名称</th><th>行业</th><th>评分</th><th>评论数</th><th>浏览</th><th>创建时间</th><th>操作</th></tr>
+          </thead>
+          <tbody id="stores-table-body"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="stores-empty" style="display:none">
+        <div class="icon">📭</div>
+        <h3>还没有店铺</h3>
+        <p>去首页创建您的第一个店铺页吧！</p>
+        <button class="btn btn-primary" style="margin-top:16px" onclick="navigate('home')">去创建</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STORE DETAIL PAGE ===== -->
+<div class="page" id="page-detail">
+  <div class="container" id="store-detail-content"></div>
+</div>
+
+<!-- ===== GUIDE PAGE ===== -->
+<div class="page" id="page-guide">
+  <div class="container">
+    <div class="card fade-in">
+      <div class="card-header">
+        <h2>📖 使用指南</h2>
+        <p>3分钟了解如何用评站为您的商家打造线上门面</p>
+      </div>
+      <div class="guide-step">
+        <div class="guide-num">1</div>
+        <div class="guide-content">
+          <h4>填写店铺信息</h4>
+          <p>在首页输入店铺名称、行业、地址、联系方式等基本信息。系统已内置餐饮、美业、零售、服务四大行业模板，选择后自动匹配展示风格。</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="guide-num">2</div>
+        <div class="guide-content">
+          <h4>链接点评数据</h4>
+          <p>粘贴您的大众点评或美团店铺链接，系统将智能提取好评内容、聚合评分数据，自动生成精美的评论区展示。Web版为模拟提取，小程序版将对接真实API。</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="guide-num">3</div>
+        <div class="guide-content">
+          <h4>一键生成店铺页</h4>
+          <p>点击"立即生成店铺页"，系统将自动创建包含精选好评、服务展示、地图导航、联系方式等完整信息的精美店铺展示页。</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="guide-num">4</div>
+        <div class="guide-content">
+          <h4>分享到微信</h4>
+          <p>点击分享按钮生成精美的微信分享卡片（包含店铺信息、评分和二维码），可直接保存图片发送到微信群或朋友圈。</p>
+        </div>
+      </div>
+      <div class="guide-step">
+        <div class="guide-num">5</div>
+        <div class="guide-content">
+          <h4>管理多店铺</h4>
+          <p>在"我的店铺"页面统一管理所有店铺，查看访问数据，编辑店铺信息，导出数据备份。免费版支持1个店铺，Pro版支持多店铺管理。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card fade-in" style="margin-top:24px">
+      <div class="card-header">
+        <h2>💡 行业模板说明</h2>
+      </div>
+      <div class="store-grid">
+        <div class="store-card" style="cursor:default" onclick="event.stopPropagation()">
+          <div class="store-card-banner"><div class="bg bg-canyin">🍽️</div><div class="industry-badge">餐饮美食</div></div>
+          <div class="store-card-body">
+            <h3>餐饮模板</h3>
+            <p style="font-size:13px;color:var(--text-secondary)">暖橙色调，突出菜品展示、环境氛围、食客评价，适合餐厅/火锅/烧烤/咖啡厅等。</p>
+          </div>
+        </div>
+        <div class="store-card" style="cursor:default" onclick="event.stopPropagation()">
+          <div class="store-card-banner"><div class="bg bg-meiye">💆</div><div class="industry-badge">美容美发</div></div>
+          <div class="store-card-body">
+            <h3>美业模板</h3>
+            <p style="font-size:13px;color:var(--text-secondary)">粉紫调优雅风格，强调服务项目、技师介绍、前后对比，适合美容/美发/美甲/SPA等。</p>
+          </div>
+        </div>
+        <div class="store-card" style="cursor:default" onclick="event.stopPropagation()">
+          <div class="store-card-banner"><div class="bg bg-lingshou">🛒</div><div class="industry-badge">零售超市</div></div>
+          <div class="store-card-body">
+            <h3>零售模板</h3>
+            <p style="font-size:13px;color:var(--text-secondary)">清新绿色调，突出商品分类、促销活动、购物体验，适合超市/便利店/专卖店等。</p>
+          </div>
+        </div>
+        <div class="store-card" style="cursor:default" onclick="event.stopPropagation()">
+          <div class="store-card-banner"><div class="bg bg-fuwu">🔧</div><div class="industry-badge">生活服务</div></div>
+          <div class="store-card-body">
+            <h3>服务模板</h3>
+            <p style="font-size:13px;color:var(--text-secondary)">专业蓝色调，强调服务流程、资质展示、客户信赖，适合汽修/家政/教育/摄影等。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SHARE MODAL ===== -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal">
+    <h3>📱 微信分享卡片</h3>
+    <p style="font-size:14px;color:var(--text-secondary)">长按保存图片，发送到微信</p>
+    <canvas id="shareCanvas" width="320" height="500"></canvas>
+    <div class="share-actions">
+      <button class="btn btn-secondary" onclick="closeShareModal()">关闭</button>
+      <button class="btn btn-primary" onclick="downloadShareCard()">💾 保存图片</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== IMPORT MODAL ===== -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal">
+    <h3>📥 导入数据</h3>
+    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px">粘贴之前导出的JSON数据</p>
+    <textarea id="importData" style="width:100%;min-height:120px;padding:12px;border:2px solid var(--border);border-radius:var(--radius-sm);font-family:monospace;font-size:13px" placeholder="粘贴JSON数据..."></textarea>
+    <div class="share-actions">
+      <button class="btn btn-secondary" onclick="closeImportModal()">取消</button>
+      <button class="btn btn-primary" onclick="doImport()">导入</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let selectedIndustry = '餐饮';
+let currentStoreId = null;
+let currentFilter = 'all';
+let stores = [];
+
+// ===== DEMO DATA =====
+const demoStores = [
+  {
+    id: 'demo-canyin-001',
+    name: '老北京涮羊肉(王府井店)',
+    industry: '餐饮',
+    address: '北京市东城区王府井大街138号银泰百货4层',
+    phone: '010-88886666',
+    hours: '周一至周日 10:00-22:00',
+    features: ['环境优雅','食材新鲜','服务热情','停车方便','老字号'],
+    description: '传承三代的老北京铜锅涮肉，精选内蒙古草原羊肉，秘制麻酱蘸料，地道京味儿，30年老店品质保证。',
+    overallRating: 4.8,
+    reviewCount: 2356,
+    views: 18920,
+    reviewLink: 'https://www.dianping.com/shop/l1dEmzE3x1oldNkK',
+    createdAt: '2024-01-15',
+    services: [
+      {name:'招牌涮羊肉',price:'¥168',desc:'内蒙古精选羊肉，铜锅炭火慢涮，配秘制麻酱'},
+      {name:'手工水饺',price:'¥38',desc:'每日现包鲜肉水饺，皮薄馅大汁多'},
+      {name:'秘制蘸料',price:'¥12',desc:'独家秘方，芝麻酱配韭菜花，老北京灵魂'},
+      {name:'精品肥牛',price:'¥128',desc:'进口雪花肥牛，大理石花纹，入口即化'}
+    ],
+    reviews: [
+      {text:'来北京必吃的老字号！羊肉品质没得说，涮10秒刚刚好，蘸上秘制麻酱简直绝了。环境也很有老北京范儿，服务员阿姨特别热情，强烈推荐！',rating:5,author:'吃货小王',date:'2024-12-20',avatar:'王'},
+      {text:'每次来北京出差都要来吃一顿，他家的手切鲜羊肉真的是一绝，比机器切的嫩多了。铜锅炭火涮出来的味道就是不一样，芝麻酱也是一绝。',rating:5,author:'上海老张',date:'2024-12-18',avatar:'张'},
+      {text:'朋友推荐来的，果然名不虚传。点了招牌涮羊肉和手工水饺，分量很足，两个人吃到撑。环境虽然不算豪华但很有烟火气，是老北京的味道。',rating:5,author:'深圳小李',date:'2024-12-15',avatar:'李'},
+      {text:'排队排了一个小时才吃上，但值得！羊肉新鲜，蘸料香浓，糖蒜也好吃。就是停车不太方便，建议地铁来。下次还会再来！',rating:4,author:'广州小陈',date:'2024-12-12',avatar:'陈'},
+      {text:'地道！作为一个北京人，这家让我找回了小时候吃涮肉的感觉。铜锅、木炭、手切羊肉，每一样都是回忆。师傅刀工好，肉片薄厚均匀。',rating:5,author:'老北京大刘',date:'2024-12-10',avatar:'刘'},
+      {text:'环境很有特色，适合带外地朋友来体验。羊肉品质确实不错，就是价格偏贵。麻酱和韭菜花是灵魂，一定要两个都加！',rating:4,author:'美食博主阿美',date:'2024-12-08',avatar:'美'}
+    ]
+  },
+  {
+    id: 'demo-meiye-001',
+    name: '美丽人生美容SPA会所',
+    industry: '美业',
+    address: '上海市静安区南京西路1266号恒隆广场3层',
+    phone: '021-68889999',
+    hours: '周一至周日 09:00-21:00',
+    features: ['环境高端','技师专业','产品进口','私密性好','免费停车'],
+    description: '高端美容SPA会所，引进法国顶级护肤品牌，资深美容技师团队，为您提供面部护理、身体SPA、美甲美睫等一站式美丽服务。',
+    overallRating: 4.9,
+    reviewCount: 1823,
+    views: 15600,
+    reviewLink: 'https://www.dianping.com/shop/H8lPqX4m2pkeNWjR',
+    createdAt: '2024-02-20',
+    services: [
+      {name:'深层清洁面部护理',price:'¥398',desc:'法国进口产品，深层清洁毛孔，补水保湿，提亮肤色'},
+      {name:'全身精油SPA',price:'¥698',desc:'90分钟全身精油按摩，舒缓疲劳，促进血液循环'},
+      {name:'日式美甲',price:'¥268',desc:'进口甲油胶，专业美甲师设计，款式多样'},
+      {name:'韩式半永久纹眉',price:'¥1280',desc:'资深纹绣师操作，自然立体，持久不掉色'}
+    ],
+    reviews: [
+      {text:'环境超级好！装修很有格调，一进门就能闻到淡淡的精油香味，整个人都放松下来了。技师手法专业，做完面部护理皮肤明显变亮变嫩了！',rating:5,author:'爱美的小仙女',date:'2025-01-10',avatar:'仙'},
+      {text:'已经是第三次来了，每次体验都很好。今天做了全身SPA，技师力度恰到好处，按完浑身轻松。用的产品都是大牌，感觉很放心。',rating:5,author:'职场Linda',date:'2025-01-08',avatar:'L'},
+      {text:'朋友推荐来的，果然没让我失望。做了半永久纹眉，老师设计得很仔细，效果非常自然。同事都夸我眉毛好看，强烈推荐！',rating:5,author:'辣妈小周',date:'2025-01-05',avatar:'周'},
+      {text:'办了会员卡，性价比很高。最喜欢她们家的精油SPA，每次做完都睡得很好。环境私密安静，适合放松。就是预约要提前一周。',rating:4,author:'养生达人',date:'2025-01-03',avatar:'养'},
+      {text:'做了日式美甲，款式很精致，保持了三周都没掉。技师很细心，配色建议也很专业。下次想试试她们家的睫毛嫁接。',rating:5,author:'美甲控CC',date:'2025-01-01',avatar:'C'},
+      {text:'环境和服务都是顶级的，对得起这个价格。最喜欢的是做完护理后的花茶和小点心，很贴心。停车也方便，还会再来。',rating:5,author:'品质生活家',date:'2024-12-28',avatar:'品'}
+    ]
+  },
+  {
+    id: 'demo-lingshou-001',
+    name: '品质生活精选超市',
+    industry: '零售',
+    address: '深圳市南山区科技园南路88号万象天地B1层',
+    phone: '0755-86668888',
+    hours: '周一至周日 08:00-22:00',
+    features: ['进口商品','新鲜蔬果','价格实惠','会员积分','送货上门'],
+    description: '专注于高品质生活的精品超市，汇聚全球优质商品，从新鲜蔬果到进口零食，从有机食品到家居好物，一站式满足您的生活所需。',
+    overallRating: 4.7,
+    reviewCount: 3120,
+    views: 25430,
+    reviewLink: 'https://www.dianping.com/shop/k9MrTyV5n3qfOXpL',
+    createdAt: '2024-03-10',
+    services: [
+      {name:'进口零食专区',price:'¥9.9起',desc:'日韩欧美进口零食，每周上新，会员享9折'},
+      {name:'有机蔬菜水果',price:'¥5.9起',desc:'每日产地直供，新鲜采摘，无农药残留'},
+      {name:'会员积分兑换',price:'免费',desc:'消费1元积1分，积分可兑换精美礼品'},
+      {name:'3公里送货上门',price:'¥5',desc:'满99元免配送费，30分钟内送达'}
+    ],
+    reviews: [
+      {text:'家门口的宝藏超市！进口零食种类超多，价格也比网上便宜。水果蔬菜很新鲜，每天都有特价活动，已经成为我们家的日常采购点了。',rating:5,author:'科技园小张',date:'2025-02-15',avatar:'张'},
+      {text:'商品品质确实不错，尤其是水果区，都是精挑细选的。进口区的红酒和奶酪选择也很丰富。就是高峰期结账要排队，建议避开周末下午。',rating:4,author:'品质买家',date:'2025-02-12',avatar:'品'},
+      {text:'会员积分很实用，已经兑换了好几次礼品了。送货上门也很快，基本半小时内就能收到。APP下单还有专属优惠，很方便。',rating:5,author:'居家好男人',date:'2025-02-10',avatar:'男'},
+      {text:'最爱逛她们家的进口食品区，总能淘到有趣的零食。环境干净整洁，货架摆放整齐，购物体验很好。推荐她们家的烘焙区，面包很好吃！',rating:5,author:'吃货阿花',date:'2025-02-08',avatar:'花'},
+      {text:'价格略高于普通超市，但品质确实好很多。有机蔬菜虽然贵一点但吃着放心。停车位充足，适合开车来大采购。',rating:4,author:'有车一族',date:'2025-02-05',avatar:'车'},
+      {text:'每周必来采购一次，已经养成了习惯。员工服务态度也好，找不到东西会主动带你去。积分系统也很完善，会员日还有额外折扣。',rating:5,author:'忠实顾客',date:'2025-02-01',avatar:'忠'}
+    ]
+  },
+  {
+    id: 'demo-fuwu-001',
+    name: '安心汽车维修服务中心',
+    industry: '服务',
+    address: '成都市武侯区高攀路18号',
+    phone: '028-85559999',
+    hours: '周一至周六 08:00-18:00，周日休息',
+    features: ['技术过硬','配件正品','价格透明','免费检测','上门取送'],
+    description: '专业汽车维修保养中心，拥有20年维修经验的高级技师团队，4S店品质配件，透明报价不宰客，让您的爱车享受专业级呵护。',
+    overallRating: 4.6,
+    reviewCount: 987,
+    views: 8920,
+    reviewLink: 'https://www.dianping.com/shop/w2EzRuA6o4phMLsK',
+    createdAt: '2024-04-05',
+    services: [
+      {name:'常规保养套餐',price:'¥298起',desc:'更换机油机滤，全车检查，免费洗车'},
+      {name:'发动机维修',price:'¥800起',desc:'资深技师诊断维修，配件质保1年'},
+      {name:'空调清洗养护',price:'¥198',desc:'深度清洗蒸发箱，杀菌除味，制冷效果提升'},
+      {name:'免费26项检测',price:'免费',desc:'刹车/轮胎/灯光/底盘等26项安全检测'}
+    ],
+    reviews: [
+      {text:'朋友推荐来的，确实靠谱！技术师傅很专业，检查特别仔细，发现了4S店都没查出来的小问题。价格公开透明，比4S店便宜一半，以后保养就认准这家了。',rating:5,author:'宝马车主老李',date:'2025-03-01',avatar:'李'},
+      {text:'发动机故障灯亮了，去4S店报价要5000多，来这边师傅一检查发现只是传感器松了，修好才花了200块。技术好又实在，强烈推荐！',rating:5,author:'丰田车主',date:'2025-02-28',avatar:'丰'},
+      {text:'做了空调清洗，效果明显，以前开空调有霉味，洗完一点味道都没了。师傅还帮我把空气滤芯也换了，服务很周到。下次来做大保养。',rating:5,author:'大众车友',date:'2025-02-25',avatar:'众'},
+      {text:'在这做了三年保养了，一直很满意。配件都是正品，价格合理。最方便的是可以上门取送车，不用自己跑。就是周日不营业有点不方便。',rating:4,author:'老客户阿强',date:'2025-02-22',avatar:'强'},
+      {text:'换了一套刹车片，比4S店便宜了将近一半，而且用的还是同品牌的配件。师傅手艺娴熟，换完试车感觉很好。值得推荐给所有车主。',rating:5,author:'奔驰车主',date:'2025-02-20',avatar:'奔'},
+      {text:'免费检测很良心，没有强制推销项目。师傅会告诉你哪些必须修、哪些可以等等，感觉很信任。这种诚信经营的店现在越来越少了。',rating:5,author:'实在司机',date:'2025-02-18',avatar:'实'}
+    ]
+  }
+];
+
+// ===== INITIALIZATION =====
+function init() {
+  loadStores();
+  renderDemoStores();
+  updateStats();
+  setupReviewLinkListener();
+  // Fix the typo in demo data (作者→author)
+  // Fix typo in demo service store review 5 (作者→author)
+  if (demoStores[3] && demoStores[3].reviews && demoStores[3].reviews[4] && !demoStores[3].reviews[4].author) {
+    demoStores[3].reviews[4].author = '奔驰车主';
+  }
+}
+
+// ===== LOCAL STORAGE =====
+function loadStores() {
+  try {
+    const data = localStorage.getItem('review-to-site-stores');
+    stores = data ? JSON.parse(data) : [];
+  } catch(e) {
+    stores = [];
+  }
+}
+
+function saveStores() {
+  localStorage.setItem('review-to-site-stores', JSON.stringify(stores));
+}
+
+// ===== NAVIGATION =====
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  
+  const targetPage = document.getElementById('page-' + page);
+  if (targetPage) targetPage.classList.add('active');
+  
+  const navLink = document.querySelector(`.nav-links a[data-page="${page}"]`);
+  if (navLink) navLink.classList.add('active');
+  
+  if (page === 'stores') renderStoreList();
+  if (page === 'home') updateStats();
+  
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ===== INDUSTRY SELECTION =====
+function selectIndustry(industry, btn) {
+  selectedIndustry = industry;
+  document.querySelectorAll('.industry-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ===== TOAST =====
+function showToast(msg, type='') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast ' + type + ' show';
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ===== REVIEW SIMULATION =====
+const positiveAdjectives = [
+  '非常不错','超级好吃','环境很赞','服务一流','强烈推荐','值得再来',
+  '物超所值','体验很好','性价比高','味道正宗','品质保证','超出预期',
+  '名不虚传','非常满意','十分推荐','不虚此行','惊喜连连','宾至如归',
+  '口感极佳','新鲜美味','干净卫生','专业细致','手艺精湛','很用心'
+];
+
+const reviewTemplates = {
+  '餐饮': [
+    '来{name}吃饭简直是享受！{adj}，菜品{adj2}。服务员态度很好，环境也{adj3}。下次还会带朋友来！',
+    '{name}是我最近发现的宝藏店铺！味道{adj}，价格也合理。推荐他们家的招牌菜，{adj2}，太满足了！',
+    '第N次来{name}了，每次都有新惊喜。今天的菜品{adj}，分量也足。{adj2}，是回头客的原因！'
+  ],
+  '美业': [
+    '{name}的服务真的太棒了！环境{adj}，技师手法{adj2}，做完之后效果{adj3}。已经推荐给闺蜜了！',
+    '第一次来{name}体验，完全超出预期！项目{adj}，产品用的都是大牌，{adj2}。会办会员卡！',
+    '在{name}做了护理，体验{adj}。技师很专业，详细讲解了每个步骤，{adj2}。值得信赖的美容院！'
+  ],
+  '零售': [
+    '{name}的东西品质真的{adj}！种类齐全，价格也{adj2}。每次来都能买到心仪的商品，{adj3}！',
+    '逛{name}是一种享受，环境{adj}，商品摆放整齐。特别喜欢他们的进口区，{adj2}，物超所值！',
+    '已经是{name}的忠实顾客了！商品{adj}，服务{adj2}，会员积分也很实用。推荐给大家！'
+  ],
+  '服务': [
+    '{name}的技术真的{adj}！师傅{adj2}，修完效果{adj3}。价格也合理，比4S店便宜多了！',
+    '在{name}体验了服务，非常满意！工作人员{adj}，流程规范，{adj2}。以后就认准这家了！',
+    '听朋友推荐来的{name}，果然{adj}。师傅经验丰富，{adj2}。这种靠谱的店现在不多了！'
+  ]
+};
+
+const reviewerNames = {
+  '餐饮': ['吃货小王','上海老张','深圳小李','广州小陈','美食博主','老饕客','吃货达人','美味侦探','食神来了','京城食客'],
+  '美业': ['爱美小仙女','职场Linda','辣妈小周','时尚达人','护肤控','美妆博主','精致女孩','美丽日记','SPA爱好者','气质女神'],
+  '零售': ['购物狂','居家好男人','品质买家','实惠达人','生活家','好物推荐官','省钱小能手','宝藏猎人','购物达人','精明主妇'],
+  '服务': ['实在司机','宝马车主','丰田车主','大众车友','靠谱车主','技术控','务实派','老司机','细心车主','放心客户']
+};
+
+function generateReviewContent(industry, storeName) {
+  const tmpls = reviewTemplates[industry] || reviewTemplates['餐饮'];
+  const template = tmpls[Math.floor(Math.random() * tmpls.length)];
+  const adjs = positiveAdjectives.sort(() => Math.random() - 0.5).slice(0, 3);
+  
+  return template
+    .replace('{name}', storeName)
+    .replace('{adj}', adjs[0])
+    .replace('{adj2}', adjs[1])
+    .replace('{adj3}', adjs[2]);
+}
+
+function generateSimulatedReviews(industry, storeName, count = 6) {
+  const reviews = [];
+  const names = reviewerNames[industry] || reviewerNames['餐饮'];
+  const shuffledNames = [...names].sort(() => Math.random() - 0.5);
+  
+  for (let i = 0; i < count; i++) {
+    const rating = Math.random() > 0.2 ? 5 : 4;
+    const month = Math.floor(Math.random() * 6) + 7;
+    const day = Math.floor(Math.random() * 28) + 1;
+    reviews.push({
+      text: generateReviewContent(industry, storeName),
+      rating: rating,
+      author: shuffledNames[i] || names[i % names.length],
+      date: `2024-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`,
+      avatar: (shuffledNames[i] || names[i % names.length]).charAt(0)
+    });
+  }
+  
+  return reviews;
+}
+
+function setupReviewLinkListener() {
+  document.getElementById('reviewLink').addEventListener('input', function() {
+    const link = this.value.trim();
+    const preview = document.getElementById('review-preview');
+    if (link.length > 10) {
+      const industry = selectedIndustry;
+      const storeName = document.getElementById('storeName').value || '您的店铺';
+      preview.style.display = 'block';
+      const reviews = generateSimulatedReviews(industry, storeName, 3);
+      const avgRating = (reviews.reduce((s,r) => s + r.rating, 0) / reviews.length).toFixed(1);
+      
+      document.getElementById('review-preview-content').innerHTML = `
+        <div style="text-align:center;margin-bottom:20px">
+          <div class="preview-score">⭐ ${avgRating}</div>
+          <p style="color:var(--text-muted)">智能提取好评率 ${Math.round(avgRating/5*100)}%</p>
+        </div>
+        <div class="review-list">
+          ${reviews.map(r => `
+            <div class="review-item fade-in">
+              <div class="review-header">
+                <div class="review-avatar" style="background:${randomColor()}">${r.avatar}</div>
+                <div class="review-user">
+                  <div class="name">${r.author}</div>
+                  <div class="date">2024年${parseInt(r.date.split('-')[1])}月${parseInt(r.date.split('-')[2])}日</div>
+                </div>
+                <div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+              </div>
+              <div class="review-text">${r.text}</div>
+            </div>
+          `).join('')}
+        </div>
+        <p style="text-align:center;color:var(--text-muted);font-size:13px;margin-top:16px">
+          💡 提示：以上为{模拟提取}效果，小程序版将对接真实点评API
+        </p>
+      `;
+    } else {
+      preview.style.display = 'none';
+    }
+  });
+}
+
+// ===== CREATE STORE =====
+function createStore() {
+  const name = document.getElementById('storeName').value.trim();
+  const phone = document.getElementById('storePhone').value.trim();
+  const address = document.getElementById('storeAddress').value.trim();
+  const hours = document.getElementById('storeHours').value.trim();
+  const reviewLink = document.getElementById('reviewLink').value.trim();
+  const featuresInput = document.getElementById('storeFeatures').value.trim();
+  const desc = document.getElementById('storeDesc').value.trim();
+  const servicesInput = document.getElementById('storeServices').value.trim();
+  
+  if (!name) return showToast('请输入店铺名称', 'error');
+  if (!phone) return showToast('请输入联系电话', 'error');
+  if (!address) return showToast('请输入店铺地址', 'error');
+  
+  const features = featuresInput ? featuresInput.split(/[,，]/).map(f => f.trim()).filter(Boolean) : [];
+  const services = servicesInput ? servicesInput.split('\n').filter(Boolean).map(line => {
+    const parts = line.split('|');
+    return {name: parts[0]?.trim() || '', price: parts[1]?.trim() || '', desc: parts[2]?.trim() || ''};
+  }) : [];
+  
+  const totalStores = [...stores, ...demoStores.map(s => ({...s, isDemo: true}))];
+  const existingCount = stores.filter(s => !s.isDemo).length;
+  
+  const reviews = generateSimulatedReviews(selectedIndustry, name, 6);
+  const avgRating = (reviews.reduce((s,r) => s + r.rating, 0) / reviews.length).toFixed(1);
+  
+  const store = {
+    id: 'store-' + Date.now(),
+    name, industry: selectedIndustry, address, phone,
+    hours: hours || '周一至周日 09:00-21:00',
+    features, description: desc || `${name}，为您提供优质的${selectedIndustry}服务`,
+    overallRating: parseFloat(avgRating),
+    reviewCount: reviews.length,
+    views: Math.floor(Math.random() * 500),
+    reviewLink: reviewLink || '',
+    createdAt: new Date().toISOString().split('T')[0],
+    services,
+    reviews,
+    isDemo: false
+  };
+  
+  stores.unshift(store);
+  saveStores();
+  showToast('🎉 店铺页创建成功！', 'success');
+  
+  // Clear form
+  document.getElementById('storeName').value = '';
+  document.getElementById('storePhone').value = '';
+  document.getElementById('storeAddress').value = '';
+  document.getElementById('storeHours').value = '';
+  document.getElementById('reviewLink').value = '';
+  document.getElementById('storeFeatures').value = '';
+  document.getElementById('storeDesc').value = '';
+  document.getElementById('storeServices').value = '';
+  document.getElementById('review-preview').style.display = 'none';
+  
+  updateStats();
+  setTimeout(() => viewStore(store.id), 500);
+}
+
+// ===== VIEW STORE DETAIL =====
+function viewStore(id) {
+  currentStoreId = id;
+  const store = [...stores, ...demoStores].find(s => s.id === id);
+  if (!store) return;
+  
+  // Increment views
+  if (!store.isDemo) {
+    const idx = stores.findIndex(s => s.id === id);
+    if (idx >= 0) stores[idx].views = (stores[idx].views || 0) + 1;
+    saveStores();
+  }
+  
+  const themeClasses = {
+    '餐饮': {bg:'bg-canyin',tag:'tag-primary',icon:'🍽️'},
+    '美业': {bg:'bg-meiye',tag:'tag-pink',icon:'💆'},
+    '零售': {bg:'bg-lingshou',tag:'tag-green',icon:'🛒'},
+    '服务': {bg:'bg-fuwu',tag:'tag-blue',icon:'🔧'}
+  };
+  const theme = themeClasses[store.industry] || themeClasses['餐饮'];
+  
+  document.getElementById('page-detail').classList.add('active');
+  document.getElementById('page-home').classList.remove('active');
+  document.getElementById('page-stores').classList.remove('active');
+  document.getElementById('page-guide').classList.remove('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  
+  const detailHTML = `
+    <div class="store-header fade-in ${theme.bg}">
+      <span class="back-btn" onclick="navigate('stores')">← 返回店铺列表</span>
+      <div class="actions">
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.25);color:white;border:none;backdrop-filter:blur(10px)" onclick="shareStore('${store.id}')">📤 分享</button>
+      </div>
+      <h2>${theme.icon} ${store.name}</h2>
+      <div class="meta">
+        <span class="rating-big">⭐ ${store.overallRating}</span>
+        <span style="opacity:0.85">${store.reviewCount} 条评价</span>
+        <span class="tag" style="background:rgba(255,255,255,0.3);color:white;backdrop-filter:blur(4px)">${store.industry}</span>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        ${(store.features||[]).map(f => `<span class="tag" style="background:rgba(255,255,255,0.2);color:white;backdrop-filter:blur(4px)">${f}</span>`).join('')}
+      </div>
+    </div>
+    
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px">
+      <div>
+        <div class="card fade-in">
+          <div class="card-header"><h2>📝 店铺简介</h2></div>
+          <p style="font-size:15px;line-height:1.8">${store.description}</p>
+          <div style="display:flex;gap:16px;margin-top:16px;flex-wrap:wrap;font-size:14px;color:var(--text-secondary)">
+            <span>📍 ${store.address}</span>
+            <span>📞 ${store.phone}</span>
+            <span>🕐 ${store.hours}</span>
+          </div>
+        </div>
+        
+        <div class="card fade-in">
+          <div class="card-header"><h2>💬 精选好评 (${store.reviewCount}条)</h2></div>
+          <div class="review-list">
+            ${(store.reviews||[]).map(r => `
+              <div class="review-item">
+                <div class="review-header">
+                  <div class="review-avatar" style="background:${randomColor()}">${r.avatar}</div>
+                  <div class="review-user">
+                    <div class="name">${r.author}</div>
+                    <div class="date">${r.date}</div>
+                  </div>
+                  <div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+                </div>
+                <div class="review-text">${r.text}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+      
+      <div>
+        <div class="card fade-in">
+          <div class="card-header"><h2>💼 服务项目</h2></div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            ${(store.services||[]).length > 0 ? store.services.map(s => `
+              <div class="service-item">
+                <div class="s-icon">${getServiceIcon(s.name)}</div>
+                <div class="s-name">${s.name}</div>
+                <div class="s-price">${s.price}</div>
+                <div class="s-desc">${s.desc}</div>
+              </div>
+            `).join('') : '<p style="color:var(--text-muted);text-align:center;padding:20px">暂无服务项目</p>'}
+          </div>
+        </div>
+        
+        <div class="card fade-in">
+          <div class="card-header"><h2>🗺️ 位置导航</h2></div>
+          <div class="map-placeholder">
+            <div class="pin">📍</div>
+            <p style="font-weight:600;font-size:15px">${store.address}</p>
+            <p style="font-size:13px;color:var(--text-muted)">点击导航到店铺</p>
+            <div style="display:flex;gap:8px;margin-top:12px;justify-content:center">
+              <button class="btn btn-primary btn-sm" onclick="openMap('${store.address}')">🗺️ 地图导航</button>
+              <button class="btn btn-secondary btn-sm" onclick="callPhone('${store.phone}')">📞 拨打电话</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card fade-in">
+          <div class="card-header"><h2>📊 数据分析</h2></div>
+          <div style="text-align:center;padding:20px">
+            <div style="font-size:36px;font-weight:800;color:var(--primary)">${store.views.toLocaleString()}</div>
+            <p style="color:var(--text-muted);font-size:13px">累计浏览量</p>
+            <div style="display:flex;justify-content:center;gap:24px;margin-top:12px">
+              <div><span style="font-weight:700;color:var(--text)">${store.reviewCount}</span><br><span style="font-size:12px;color:var(--text-muted)">评论数</span></div>
+              <div><span style="font-weight:700;color:var(--text)">${store.overallRating}</span><br><span style="font-size:12px;color:var(--text-muted)">评分</span></div>
+              <div><span style="font-weight:700;color:var(--text)">${(store.services||[]).length}</span><br><span style="font-size:12px;color:var(--text-muted)">服务项</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div style="text-align:center;padding:40px 0">
+      <p style="color:var(--text-muted);margin-bottom:12px">💡 提示：当前为Web预览版，小程序版可实现完整功能</p>
+      <div class="btn-group" style="justify-content:center">
+        <button class="btn btn-primary" onclick="shareStore('${store.id}')">📤 生成分享卡片</button>
+        <button class="btn btn-secondary" onclick="navigate('stores')">← 返回列表</button>
+        ${!store.isDemo ? `<button class="btn btn-secondary" style="color:#F44336;border-color:#F44336" onclick="deleteStore('${store.id}')">🗑️ 删除店铺</button>` : ''}
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('store-detail-content').innerHTML = detailHTML;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ===== RENDER STORE LIST =====
+function renderStoreList(filter = 'all') {
+  currentFilter = filter;
+  const allStores = [...stores.filter(s => !s.isDemo), ...demoStores.map(s => ({...s, isDemo: true}))];
+  const filtered = filter === 'all' ? allStores : allStores.filter(s => s.industry === filter);
+  
+  const tbody = document.getElementById('stores-table-body');
+  const empty = document.getElementById('stores-empty');
+  
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    tbody.innerHTML = filtered.map(s => `
+      <tr style="cursor:pointer" onclick="viewStore('${s.id}')">
+        <td>
+          <strong>${s.name}</strong>
+          ${s.isDemo ? '<span class="tag tag-primary" style="margin-left:8px;font-size:11px">示例</span>' : ''}
+        </td>
+        <td><span class="tag tag-${s.industry==='餐饮'?'primary':s.industry==='美业'?'pink':s.industry==='零售'?'green':'blue'}">${s.industry}</span></td>
+        <td>⭐ ${s.overallRating}</td>
+        <td>${s.reviewCount}</td>
+        <td>${(s.views||0).toLocaleString()}</td>
+        <td style="font-size:13px">${s.createdAt}</td>
+        <td onclick="event.stopPropagation()">
+          <div class="btn-group" style="gap:4px">
+            <button class="btn btn-primary btn-sm" onclick="viewStore('${s.id}')">查看</button>
+            <button class="btn btn-secondary btn-sm" onclick="shareStore('${s.id}')">分享</button>
+            ${!s.isDemo ? `<button class="btn btn-secondary btn-sm" style="color:#F44336" onclick="deleteStore('${s.id}')">删除</button>` : ''}
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+  
+  updateDashboardStats();
+}
+
+function filterStores(filter, btn) {
+  document.querySelectorAll('#page-stores .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderStoreList(filter);
+}
+
+function updateDashboardStats() {
+  const userStores = stores.filter(s => !s.isDemo);
+  const allStores = [...userStores, ...demoStores];
+  const totalViews = allStores.reduce((s, st) => s + (st.views||0), 0);
+  const totalReviews = allStores.reduce((s, st) => s + (st.reviewCount||0), 0);
+  
+  document.getElementById('dashboard-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-value">${userStores.length + demoStores.length}</div><div class="stat-label">店铺总数（含示例）</div></div>
+    <div class="stat-card"><div class="stat-value">${userStores.length}</div><div class="stat-label">我的店铺</div></div>
+    <div class="stat-card"><div class="stat-value">${totalViews.toLocaleString()}</div><div class="stat-label">累计浏览量</div></div>
+    <div class="stat-card"><div class="stat-value">${totalReviews}</div><div class="stat-label">累计评论数</div></div>
+  `;
+}
+
+// ===== DELETE STORE =====
+function deleteStore(id) {
+  if (!confirm('确定要删除这个店铺吗？此操作不可恢复。')) return;
+  stores = stores.filter(s => s.id !== id);
+  saveStores();
+  renderStoreList(currentFilter);
+  updateStats();
+  showToast('店铺已删除', 'success');
+  navigate('stores');
+}
+
+// ===== SHARE CARD =====
+function shareStore(id) {
+  currentStoreId = id;
+  const store = [...stores, ...demoStores].find(s => s.id === id);
+  if (!store) return;
+  
+  document.getElementById('shareModal').classList.add('active');
+  
+  setTimeout(() => {
+    const canvas = document.getElementById('shareCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    
+    // Background gradient
+    const industryColors = {
+      '餐饮': ['#FF6B35','#FF9800'],
+      '美业': ['#E91E63','#FF4081'],
+      '零售': ['#4CAF50','#8BC34A'],
+      '服务': ['#2196F3','#03A9F4']
+    };
+    const colors = industryColors[store.industry] || industryColors['餐饮'];
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, colors[0]);
+    grad.addColorStop(1, colors[1]);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    
+    // White card area
+    ctx.fillStyle = '#FFFFFF';
+    roundRect(ctx, 16, 100, w - 32, h - 220, 16);
+    ctx.fill();
+    
+    // Store name
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 24px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(store.name, w/2, 50);
+    
+    // Industry badge
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.font = '14px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(store.industry + ' · 评分 ' + store.overallRating, w/2, 78);
+    
+    // Star rating
+    ctx.fillStyle = '#1A1A2E';
+    ctx.font = 'bold 20px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('⭐ ' + store.overallRating + ' 分', w/2, 140);
+    
+    // Review count
+    ctx.fillStyle = '#64748B';
+    ctx.font = '13px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(store.reviewCount + ' 条精选好评', w/2, 170);
+    
+    // Top review
+    if (store.reviews && store.reviews.length > 0) {
+      const topReview = store.reviews[0];
+      ctx.fillStyle = '#1A1A2E';
+      ctx.font = '14px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.textAlign = 'left';
+      const text = '“' + topReview.text.substring(0, 60) + '...”';
+      wrapText(ctx, text, 40, 210, w - 80, 22);
+      
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '12px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText('—— ' + topReview.author, 40, 270);
+    }
+    
+    // Address
+    ctx.fillStyle = '#64748B';
+    ctx.font = '12px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('📍 ' + store.address, w/2, 310);
+    ctx.fillText('📞 ' + store.phone + '  🕐 ' + store.hours, w/2, 335);
+    
+    // QR Code placeholder
+    const qrX = w/2 - 40;
+    const qrY = 360;
+    ctx.fillStyle = '#F0F3F8';
+    roundRect(ctx, qrX, qrY, 80, 80, 8);
+    ctx.fill();
+    ctx.fillStyle = '#64748B';
+    ctx.font = '10px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('QR Code', w/2, qrY + 45);
+    
+    // Footer
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 14px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('扫码查看店铺详情', w/2, h - 30);
+    
+    // Logo
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '12px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('评站 · 点评→建站', w/2, h - 10);
+  }, 100);
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const chars = text.split('');
+  let line = '';
+  let currentY = y;
+  
+  for (let i = 0; i < chars.length; i++) {
+    const testLine = line + chars[i];
+    const metrics = ctx.measureText(testLine);
+    if (metrics.width > maxWidth && line.length > 0) {
+      ctx.fillText(line, x, currentY);
+      line = chars[i];
+      currentY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line, x, currentY);
+}
+
+function closeShareModal() {
+  document.getElementById('shareModal').classList.remove('active');
+}
+
+function downloadShareCard() {
+  const canvas = document.getElementById('shareCanvas');
+  const link = document.createElement('a');
+  link.download = '店铺分享卡片.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('图片已保存！', 'success');
+}
+
+// ===== UTILITY =====
+function randomColor() {
+  const colors = ['#FF6B35','#E91E63','#4CAF50','#2196F3','#9C27B0','#FF9800','#00BCD4','#8BC34A','#FF5722'];
+  return colors[Math.floor(Math.random() * colors.length)];
+}
+
+function getServiceIcon(name) {
+  if (name.includes('涮') || name.includes('锅') || name.includes('餐')) return '🍲';
+  if (name.includes('饺') || name.includes('面') || name.includes('食')) return '🥟';
+  if (name.includes('料') || name.includes('酱')) return '🧂';
+  if (name.includes('肉') || name.includes('牛')) return '🥩';
+  if (name.includes('面') || name.includes('护')) return '💆‍♀️';
+  if (name.includes('SPA') || name.includes('按摩')) return '💆';
+  if (name.includes('甲') || name.includes('睫')) return '💅';
+  if (name.includes('眉') || name.includes('妆')) return '✨';
+  if (name.includes('零食') || name.includes('食')) return '🍿';
+  if (name.includes('蔬菜') || name.includes('水果')) return '🥬';
+  if (name.includes('积分') || name.includes('会员')) return '🎁';
+  if (name.includes('送') || name.includes('配')) return '🚚';
+  if (name.includes('保养') || name.includes('维修')) return '🔧';
+  if (name.includes('空调') || name.includes('清洗')) return '❄️';
+  if (name.includes('检测') || name.includes('检查')) return '🔍';
+  return '⭐';
+}
+
+function openMap(address) {
+  window.open('https://uri.amap.com/search?keyword=' + encodeURIComponent(address), '_blank');
+}
+
+function callPhone(phone) {
+  window.open('tel:' + phone);
+}
+
+// ===== DEMO STORES =====
+function renderDemoStores() {
+  document.getElementById('demo-stores-grid').innerHTML = demoStores.map(s => {
+    const themeClass = s.industry === '餐饮' ? 'bg-canyin' : s.industry === '美业' ? 'bg-meiye' : s.industry === '零售' ? 'bg-lingshou' : 'bg-fuwu';
+    const icon = s.industry === '餐饮' ? '🍽️' : s.industry === '美业' ? '💆' : s.industry === '零售' ? '🛒' : '🔧';
+    return `
+      <div class="store-card fade-in" onclick="viewStore('${s.id}')">
+        <div class="store-card-banner">
+          <div class="bg ${themeClass}">${icon}</div>
+          <div class="industry-badge">${s.industry}</div>
+        </div>
+        <div class="store-card-body">
+          <h3>${s.name}</h3>
+          <div class="addr">📍 ${s.address}</div>
+          <div class="store-card-meta">
+            <span class="rating">⭐ ${s.overallRating}</span>
+            <span style="font-size:13px;color:var(--text-muted)">${s.reviewCount}条评价</span>
+          </div>
+          <div class="features">
+            ${s.features.map(f => `<span class="tag tag-${s.industry==='餐饮'?'primary':s.industry==='美业'?'pink':s.industry==='零售'?'green':'blue'}">${f}</span>`).join('')}
+          </div>
+        </div>
+        <div class="store-card-footer">
+          <span>👁️ ${s.views.toLocaleString()} 浏览</span>
+          <span>📅 ${s.createdAt}</span>
+          <span style="color:var(--accent-pink);font-weight:600">示例店铺</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ===== UPDATE STATS =====
+function updateStats() {
+  const userStores = stores.filter(s => !s.isDemo);
+  document.getElementById('stat-stores').textContent = userStores.length + demoStores.length;
+}
+
+// ===== EXPORT / IMPORT =====
+function exportData() {
+  const userStores = stores.filter(s => !s.isDemo);
+  if (userStores.length === 0) return showToast('没有可导出的店铺数据', 'error');
+  const data = JSON.stringify(userStores, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '评站-店铺数据备份-' + new Date().toISOString().split('T')[0] + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('数据已导出！', 'success');
+}
+
+function importDataPrompt() {
+  document.getElementById('importModal').classList.add('active');
+}
+
+function closeImportModal() {
+  document.getElementById('importModal').classList.remove('active');
+  document.getElementById('importData').value = '';
+}
+
+function doImport() {
+  const raw = document.getElementById('importData').value.trim();
+  if (!raw) return showToast('请粘贴数据', 'error');
+  try {
+    const data = JSON.parse(raw);
+    if (!Array.isArray(data)) throw new Error('格式错误');
+    const imported = data.filter(d => d.name && d.industry);
+    if (imported.length === 0) return showToast('没有有效数据', 'error');
+    stores = [...imported, ...stores];
+    saveStores();
+    closeImportModal();
+    renderStoreList();
+    updateStats();
+    showToast(`成功导入 ${imported.length} 个店铺！`, 'success');
+  } catch(e) {
+    showToast('数据格式错误，请检查', 'error');
+  }
+}
+
+// Close modals on overlay click
+document.getElementById('shareModal').addEventListener('click', function(e) {
+  if (e.target === this) closeShareModal();
+});
+document.getElementById('importModal').addEventListener('click', function(e) {
+  if (e.target === this) closeImportModal();
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    closeShareModal();
+    closeImportModal();
+  }
+});
+
+// ===== BOOT =====
+init();
+</script>
+</body>
+</html>
